@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <defs>
+    <linearGradient id="g1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ecfeff"/>
+      <stop offset="45%" stop-color="#f0f9ff"/>
+      <stop offset="100%" stop-color="#ecfdf5"/>
+    </linearGradient>
+    <pattern id="cross" x="0" y="0" width="120" height="120" patternUnits="userSpaceOnUse">
+      <g fill="#0ea5e9" fill-opacity="0.045">
+        <rect x="52" y="30" width="16" height="60" rx="4"/>
+        <rect x="30" y="52" width="60" height="16" rx="4"/>
+      </g>
+    </pattern>
+    <pattern id="dots" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.5" fill="#10b981" fill-opacity="0.08"/>
+    </pattern>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g1)"/>
+  <rect width="1600" height="900" fill="url(#cross)"/>
+  <rect width="1600" height="900" fill="url(#dots)"/>
+  <ellipse cx="1350" cy="120" rx="420" ry="260" fill="#0ea5e9" fill-opacity="0.10"/>
+  <ellipse cx="220" cy="780" rx="360" ry="240" fill="#10b981" fill-opacity="0.10"/>
+  <ellipse cx="820" cy="420" rx="520" ry="260" fill="#ffffff" fill-opacity="0.35"/>
+  <g stroke="#0ea5e9" stroke-opacity="0.10" stroke-width="2" fill="none">
+    <path d="M0 700 C 200 640, 350 760, 560 700 S 900 560, 1120 640 S 1400 760, 1600 700"/>
+    <path d="M0 760 C 220 700, 360 820, 580 760 S 920 620, 1140 700 S 1420 820, 1600 760"/>
+  </g>
+</svg>

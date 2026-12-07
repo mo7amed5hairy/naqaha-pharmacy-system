@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="شعار نقاهة">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0ea5e9"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#d1fae5" stop-opacity="0.98"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.18"/>
+    </filter>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="56" fill="url(#bg)"/>
+  <circle cx="188" cy="72" r="34" fill="#ffffff" fill-opacity="0.12"/>
+  <circle cx="66" cy="196" r="46" fill="#ffffff" fill-opacity="0.10"/>
+  <g filter="url(#shadow)">
+    <path d="M128 58c-24 0-44 20-44 44 0 30 44 78 44 78s44-48 44-78c0-24-20-44-44-44z" fill="url(#leaf)"/>
+    <circle cx="128" cy="102" r="24" fill="#0ea5a3"/>
+    <rect x="122" y="88" width="12" height="28" rx="4" fill="#ffffff"/>
+    <rect x="114" y="96" width="28" height="12" rx="4" fill="#ffffff"/>
+  </g>
+  <path d="M78 188c16-10 34-15 50-15s34 5 50 15" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round"/>
+</svg>

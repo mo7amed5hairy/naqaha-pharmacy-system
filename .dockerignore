@@ -1,0 +1,15 @@
+.git
+.github
+node_modules
+vendor
+.env
+dist
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+bootstrap/cache/*.php
+database/database.sqlite
+submission
+.DS_Store
+Thumbs.db
