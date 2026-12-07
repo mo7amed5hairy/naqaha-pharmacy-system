@@ -621,7 +621,7 @@
                 <!-- Footer -->
                 <footer class="footer">
                     <div class="font-bold text-slate-800">
-                        جميع الحقوق محفوظة &copy; {{ date('Y') }} {{ config('app.name', 'نقاهة') }}
+                        جميع الحقوق محفوظة &copy; {{ date('Y') }}
                     </div>
                 </footer>
             </main>
@@ -715,6 +715,103 @@
         }
     </script>
 
+    <script>
+        // Generic table pagination + filter (client-side)
+        function initDataTables() {
+            document.querySelectorAll('table.data').forEach(function(table) {
+                if (table.dataset.dtInit === '1') return;
+                const tbody = table.querySelector('tbody');
+                if (!tbody) return;
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(function(r){
+                    return !r.classList.contains('dt-empty') && !r.querySelector('td[colspan]');
+                });
+                if (rows.length === 0) return;
+                table.dataset.dtInit = '1';
+
+                const wrap = table.closest('.table-wrap') || table.parentElement;
+                const controls = document.createElement('div');
+                controls.className = 'flex flex-col md:flex-row gap-3 md:items-center md:justify-between mb-3';
+                controls.innerHTML = 
+                    <div class="flex items-center gap-2 text-sm text-slate-600">
+                        <span>عرض</span>
+                        <select class="input dt-page-size" style="width:auto;min-width:90px;padding:.35rem .6rem">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>صفوف</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <input type="text" class="input dt-search" placeholder="بحث داخل الجدول..." style="max-width:260px">
+                    </div>;
+                wrap.parentNode.insertBefore(controls, wrap);
+
+                const pager = document.createElement('div');
+                pager.className = 'flex flex-col md:flex-row gap-3 md:items-center md:justify-between mt-3 text-sm text-slate-600';
+                pager.innerHTML = 
+                    <div class="dt-info"></div>
+                    <div class="flex items-center gap-1 flex-wrap dt-pager"></div>;
+                wrap.parentNode.insertBefore(pager, wrap.nextSibling);
+
+                let currentPage = 1;
+                let pageSize = 10;
+                let filtered = rows.slice();
+
+                function render() {
+                    const total = filtered.length;
+                    const totalPages = Math.max(1, Math.ceil(total / pageSize));
+                    if (currentPage > totalPages) currentPage = totalPages;
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    rows.forEach(r => r.style.display = 'none');
+                    filtered.slice(start, end).forEach(r => r.style.display = '');
+                    const info = pager.querySelector('.dt-info');
+                    const from = total ? start + 1 : 0;
+                    const to = Math.min(end, total);
+                    info.textContent = عرض  إلى  من  سجل;
+                    const pagerEl = pager.querySelector('.dt-pager');
+                    pagerEl.innerHTML = '';
+                    function btn(label, page, disabled, active) {
+                        const b = document.createElement('button');
+                        b.type = 'button';
+                        b.textContent = label;
+                        b.className = 'px-3 py-1 rounded border ' + (active ? 'bg-sky-600 text-white border-sky-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50') + (disabled ? ' opacity-50 cursor-not-allowed' : '');
+                        if (!disabled) b.addEventListener('click', function(){ currentPage = page; render(); });
+                        pagerEl.appendChild(b);
+                    }
+                    btn('السابق', Math.max(1, currentPage - 1), currentPage === 1, false);
+                    const maxButtons = 5;
+                    let s = Math.max(1, currentPage - 2);
+                    let e = Math.min(totalPages, s + maxButtons - 1);
+                    s = Math.max(1, e - maxButtons + 1);
+                    for (let i=s;i<=e;i++) btn(String(i), i, false, i===currentPage);
+                    btn('التالي', Math.min(totalPages, currentPage + 1), currentPage === totalPages, false);
+                }
+
+                function applyFilter() {
+                    const q = (controls.querySelector('.dt-search').value || '').toLowerCase().trim();
+                    filtered = rows.filter(function(row){
+                        return !q || row.textContent.toLowerCase().includes(q);
+                    });
+                    currentPage = 1;
+                    render();
+                }
+
+                controls.querySelector('.dt-search').addEventListener('input', applyFilter);
+                controls.querySelector('.dt-page-size').addEventListener('change', function(e){
+                    pageSize = parseInt(e.target.value, 10) || 10;
+                    currentPage = 1;
+                    render();
+                });
+
+                applyFilter();
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', initDataTables);
+        if (document.readyState !== 'loading') initDataTables();
+    </script>
     @stack('scripts')
 </body>
 
