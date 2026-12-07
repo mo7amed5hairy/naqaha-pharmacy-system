@@ -19,12 +19,21 @@ class AuthController extends Controller
         $request->validate([
             'employee_code' => 'required|string',
             'password' => 'required|string',
+        ], [
+            'employee_code.required' => 'يرجى إدخال كود الموظف.',
+            'password.required' => 'يرجى إدخال كلمة المرور.',
         ]);
 
         $user = User::where('employee_code', $request->employee_code)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password_hash)) {
-            return back()->withErrors(['employee_code' => 'كود الموظف أو كلمة المرور غير صحيحة']);
+        if (!$user) {
+            return back()->withInput($request->only('employee_code'))
+                ->withErrors(['employee_code' => 'كود الموظف غير صحيح.']);
+        }
+
+        if (!Hash::check($request->password, $user->password_hash)) {
+            return back()->withInput($request->only('employee_code'))
+                ->withErrors(['password' => 'كلمة المرور غير صحيحة.']);
         }
 
         Auth::login($user, $request->boolean('remember'));

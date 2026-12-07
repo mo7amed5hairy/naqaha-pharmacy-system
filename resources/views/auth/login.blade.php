@@ -15,16 +15,36 @@
                 <p class="text-slate-500 text-sm mt-1">تسجيل دخول الموظف</p>
             </div>
 
+            @if($errors->any())
+                <div class="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm">
+                    <i class="fas fa-exclamation-circle ml-1"></i>
+                    {{ $errors->first() }}
+                </div>
+            @endif
+
+            @if(session('success'))
+                <div class="mb-4 p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-700 text-sm">
+                    <i class="fas fa-check-circle ml-1"></i>
+                    {{ session('success') }}
+                </div>
+            @endif
+
             <form method="POST" action="{{ route('login') }}" class="space-y-4">
                 @csrf
                 <div>
                     <label class="label">كود الموظف</label>
                     <input type="text" name="employee_code" class="input" placeholder="مثال: 1001"
                         value="{{ old('employee_code') }}" required autofocus>
+                    @error('employee_code')
+                        <p class="text-rose-600 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <div>
                     <label class="label">كلمة المرور</label>
                     <input type="password" name="password" class="input" placeholder="أدخل كلمة المرور" required>
+                    @error('password')
+                        <p class="text-rose-600 text-xs mt-1">{{ $message }}</p>
+                    @enderror
                 </div>
                 <label class="flex items-center gap-2 text-sm text-slate-600">
                     <input type="checkbox" name="remember" class="rounded border-slate-300 text-sky-600 focus:ring-sky-500">

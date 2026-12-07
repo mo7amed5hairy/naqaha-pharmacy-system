@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'نقاهة - نظام إدارة الصيدليات')</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="{{ asset('js/tailwind.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('css/fontawesome.min.css') }}">
     <style>
@@ -618,10 +621,7 @@
                 <!-- Footer -->
                 <footer class="footer">
                     <div class="font-bold text-slate-800">
-                        {{ config('app.name', 'نقاهة') }} &copy; {{ date('Y') }}
-                    </div>
-                    <div class="mt-1 text-slate-500 text-sm">
-                        نظام إدارة الصيدليات والمخزون
+                        جميع الحقوق محفوظة &copy; {{ date('Y') }} {{ config('app.name', 'نقاهة') }}
                     </div>
                 </footer>
             </main>
