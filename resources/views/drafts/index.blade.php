@@ -343,8 +343,8 @@
                                         <div class="font-bold text-sm text-slate-800 mb-2">
                                             <i class="fas fa-list-ul text-sky-600 ml-1"></i>{{ $group['label'] }}
                                         </div>
-                                        <div class="w-full">
-                                            <table class="data w-full text-sm">
+                                        <div class="table-wrap w-full overflow-x-auto" style="-webkit-overflow-scrolling:touch;">
+                                            <table class="data w-full text-sm" style="min-width: 640px;">
                                                 <thead>
                                                     <tr>
                                                         <th class="text-center text-xs">#</th>

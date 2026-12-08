@@ -519,9 +519,22 @@
         }
     
         @media (max-width: 1024px) {
-            .sidebar { transform: translateX(100%); transition: transform .2s ease; z-index: 60; }
+            .sidebar {
+                position: fixed;
+                right: 0;
+                top: 0;
+                bottom: 0;
+                height: 100vh;
+                overflow-y: auto;
+                transform: translateX(100%);
+                transition: transform .2s ease;
+                z-index: 60;
+                width: 260px;
+                max-width: 85vw;
+            }
             .sidebar.open { transform: translateX(0); }
-            .main-content { margin-right: 0 !important; }
+            .main-content { margin-right: 0 !important; width: 100% !important; max-width: 100% !important; }
+            body { overflow-x: hidden; }
         }
         @media (max-width: 768px) {
             .p-6 { padding: 1rem !important; }

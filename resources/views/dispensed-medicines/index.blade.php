@@ -7,19 +7,19 @@
 @section('content')
     <!-- Add Form -->
     <div class="card p-5 mb-5">
-        <div class="flex justify-between items-center mb-4">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-4">
             <h3 class="font-extrabold text-slate-900">تسجيل صرف أدوية</h3>
 
-            <div class="flex items-center gap-3">
-                <button type="button" onclick="addDispensedRow()" class="btn btn-primary" style="height:42px;">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full sm:w-auto">
+                <button type="button" onclick="addDispensedRow()" class="btn btn-primary w-full sm:w-auto" style="min-height:42px;">
                     <i class="fas fa-plus"></i> إضافة صف
                 </button>
 
-                <div class="flex items-center gap-2 border-r border-slate-300 pr-3 ml-2">
-                    <input type="number" id="bulkRowCount" class="input"
-                        style="width:80px; height:42px; text-align:center; font-weight:bold;" value="0" min="1" max="50">
-                    <button type="button" onclick="addMultipleDispensedRows()" class="btn"
-                        style="height:42px; background:linear-gradient(135deg, #f59e0b, #d97706); color:white; border:none; padding: 0 15px; white-space: nowrap; font-weight:700; border-radius: 0.6rem; cursor:pointer;">
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:border-r sm:border-slate-300 sm:pr-3 sm:ml-2 w-full sm:w-auto">
+                    <input type="number" id="bulkRowCount" class="input w-full sm:w-20"
+                        style="min-height:42px; text-align:center; font-weight:bold;" value="0" min="1" max="50" placeholder="عدد الصفوف">
+                    <button type="button" onclick="addMultipleDispensedRows()" class="btn w-full sm:w-auto"
+                        style="min-height:42px; background:linear-gradient(135deg, #f59e0b, #d97706); color:white; border:none; padding: 0 15px; white-space: nowrap; font-weight:700; border-radius: 0.6rem; cursor:pointer;">
                         أضف عدة صفوف
                     </button>
                 </div>

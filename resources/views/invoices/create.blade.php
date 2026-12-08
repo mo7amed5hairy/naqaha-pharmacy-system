@@ -13,7 +13,7 @@
         </button>
         <div id="multiInputArea" class="flex hidden items-center gap-3">
             <input type="date" id="multiDate" class="input w-40" value="{{ date('Y-m-d') }}">
-            <input type="number" id="multiCount" class="input w-24" placeholder="العدد" min="1">
+            <input type="number" id="multiCount" class="input w-full sm:w-24" placeholder="العدد" min="1">
             <button type="button" onclick="generateMultiInvoices()" class="btn btn-success">
                 <i class="fas fa-plus"></i>
             </button>
@@ -52,22 +52,22 @@
                     <div id="medicineResults" class="smart-search-results"></div>
                 </div>
 
-                <div class="w-32">
+                <div class="w-full sm:w-32">
                     <label class="label">الكمية</label>
                     <input type="number" id="itemQuantity" class="input" placeholder="الكمية" min="1">
                 </div>
 
-                <div class="w-36">
+                <div class="w-full sm:w-36">
                     <label class="label">سعر الخط الساخن</label>
                     <input type="text" id="itemPrice" class="input bg-slate-100" readonly>
                 </div>
 
-                <div class="w-36">
+                <div class="w-full sm:w-36">
                     <label class="label">الإجمالي</label>
                     <input type="text" id="itemLineTotal" class="input bg-emerald-50 font-bold text-emerald-700" readonly placeholder="0.00">
                 </div>
 
-                <button type="button" onclick="addItem()" class="btn btn-primary">
+                <button type="button" onclick="addItem()" class="btn btn-primary w-full sm:w-auto">
                     <i class="fas fa-plus"></i>
                     أضف للفاتورة
                 </button>
@@ -857,7 +857,7 @@
                                     <input type="text" class="input bg-slate-100 multi-price" data-idx="${idx}" readonly>
                                 </div>
 
-                                <div class="w-32">
+                                <div class="w-full sm:w-32">
                                     <label class="label">الإجمالي</label>
                                     <input type="text" class="input bg-emerald-50 font-bold text-emerald-700 multi-line-total" data-idx="" readonly placeholder="0.00">
                                 </div>
