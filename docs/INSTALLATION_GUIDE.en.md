@@ -2,7 +2,7 @@
 
 This guide explains how to install and run **Naqaha (Pharmacy Management System)** locally (Laragon/XAMPP) or on hosting, including database setup and the large medicines dictionary seeder.
 
-> This guide includes screenshots from the project (docs/installation/).
+> The images in this guide are step-by-step execution screenshots (commands/settings) stored in docs/installation/.
 
 ---
 
@@ -22,22 +22,14 @@ pm run build)
 
 ---
 
-## 2) Install on a Local Server (Laragon / XAMPP)
+## 2) Copy the Project Folder
 
-### Option A: Laragon (Recommended on Windows)
-1. Copy the project folder to:
-   C:\laragon\www\pharmacy-system
-2. Start Laragon.
-3. Open a terminal inside the project folder.
+1. Copy the project folder to your local server path:
+   - Laragon: C:\laragon\www\pharmacy-system
+   - XAMPP: C:\xampp\htdocs\pharmacy-system
+2. Open Terminal / PowerShell inside the project folder.
 
-### Option B: XAMPP
-1. Copy the project folder to:
-   C:\xampp\htdocs\pharmacy-system
-2. Start Apache (and MySQL if you will use MySQL).
-3. Open a terminal inside the project folder.
-
-### Screenshot (Login screen)
-![Login](installation/step-02.png)
+![Project folder step](installation/step-01-project-folder.png)
 
 ---
 
@@ -49,7 +41,9 @@ pm run build)
    `
    (or cp .env.example .env on Linux/Mac)
 
-2. Edit .env:
+![Copy env command](installation/step-02-copy-env.png)
+
+2. Edit .env with basic settings:
 
 `env
 APP_NAME="Naqaha"
@@ -57,10 +51,14 @@ APP_ENV=local
 APP_KEY=
 APP_DEBUG=true
 APP_URL=http://localhost/pharmacy-system/public
+
+DB_CONNECTION=sqlite
 `
 
-> If you use php artisan serve, set:
-> APP_URL=http://127.0.0.1:8000
+> If you use php artisan serve, set APP_URL=http://127.0.0.1:8000.
+> If you use MySQL, enable MySQL settings in .env.
+
+![.env configuration](installation/step-03-env-config.png)
 
 ---
 
@@ -69,20 +67,8 @@ APP_URL=http://localhost/pharmacy-system/public
 ## Option 1 (Default): SQLite (Easiest)
 The project is configured for SQLite by default.
 
-In .env:
-`env
-DB_CONNECTION=sqlite
-# DB_HOST=127.0.0.1
-# DB_PORT=3306
-# DB_DATABASE=laravel
-# DB_USERNAME=root
-# DB_PASSWORD=
-`
-
-Make sure this file exists:
-database/database.sqlite
-
-If it does not exist, create an empty file with that name.
+- Make sure this file exists: database/database.sqlite
+- If it does not exist, create an empty file with that name.
 
 ## Option 2: MySQL
 1. Create a database (e.g. pharmacy_system) with collation utf8mb4_unicode_ci.
@@ -97,9 +83,6 @@ DB_USERNAME=root
 DB_PASSWORD=
 `
 
-### Screenshot (Dashboard)
-![Dashboard](installation/step-03.png)
-
 ---
 
 ## 5) Install Dependencies
@@ -108,13 +91,10 @@ Inside the project folder:
 
 `ash
 composer install
-`
-
-Generate app key:
-
-`ash
 php artisan key:generate
 `
+
+![Composer install and key generate](installation/step-04-composer-install.png)
 
 ### (Optional) Frontend assets
 The project can run locally with included assets, but if you want to build:
@@ -144,8 +124,7 @@ Demo admin account:
 - Employee Code: 1001
 - Password: 12345678
 
-### Screenshot (Medicines page)
-![Medicines](installation/step-04.png)
+![Migrate and seed](installation/step-05-migrate-seed.png)
 
 ---
 
@@ -167,8 +146,7 @@ php artisan db:seed --class=MedicineDictionarySeeder
 - Run it after php artisan migrate.
 - Safe to run again (it will not duplicate names and will stop when target is reached).
 
-### Screenshot (Stock page)
-![Stock](installation/step-11.png)
+![Medicines dictionary seeder](installation/step-06-medicine-seeder.png)
 
 ---
 
@@ -189,12 +167,19 @@ http://127.0.0.1:8000
 - Employee Code: 1001
 - Password: 12345678
 
-### Screenshot (Invoice create)
-![Invoice](installation/step-12.png)
+![Run project](installation/step-07-run-project.png)
 
 ---
 
-## 9) (Optional) cPanel Deployment
+## 9) Installation Success Check (Login Page)
+
+When the URL opens, you should see the Naqaha login page. This confirms the project was installed and is running successfully.
+
+![Installation success - login page](installation/step-08-login-success.png)
+
+---
+
+## 10) (Optional) cPanel Deployment
 
 1. Upload project files to the server.
 2. Set Document Root to public/.
@@ -210,16 +195,6 @@ php artisan storage:link
 `
 6. Ensure write permissions for:
 storage/ and ootstrap/cache/
-
----
-
-## 10) Quick Customization
-
-- App name: .env (APP_NAME) and config/app.php
-- Logo: public/images/logo.svg
-- Login background: public/images/login-bg.svg
-- Default medicine image: public/images/medicines.svg
-- Styles/UI: Blade views + Tailwind CSS
 
 ---
 
@@ -249,19 +224,6 @@ php artisan migrate
 `ash
 php artisan optimize:clear
 `
-
----
-
-## 12) More Screenshots
-
-### Users
-![Users](installation/step-05.png)
-
-### User Permissions
-![Permissions](installation/step-06.png)
-
-### Reports / Inventory
-![Reports](installation/step-16.png)
 
 ---
 
