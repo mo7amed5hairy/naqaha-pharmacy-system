@@ -700,7 +700,7 @@
                         @csrf
                     </form>
             </aside>
-            <div id="sidebarOverlay" onclick="document.getElementById('sidebar').classList.remove('open');this.classList.remove('show')" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:55"></div>
+            <div id="sidebarOverlay" onclick="closeSidebarMobile()" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:55"></div>
 
             <!-- Main Content -->
             <main class="flex-1 min-w-0 main-content">
@@ -709,7 +709,7 @@
                 <header class="topbar">
                     <div class="flex items-center gap-3">
                         <button class="md:hidden text-slate-600"
-                            onclick="document.getElementById('sidebar').classList.toggle('open');var ov=document.getElementById('sidebarOverlay');if(ov){ov.style.display=document.getElementById('sidebar').classList.contains('open')?'block':'none';}" >
+                            onclick="toggleSidebarMobile()" >
                             <i class="fas fa-bars text-xl"></i>
                         </button>
 
@@ -955,6 +955,27 @@
                     }
                 });
             }
+        });
+
+        function toggleSidebarMobile() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (!sidebar) return;
+            const willOpen = !sidebar.classList.contains('open');
+            sidebar.classList.toggle('open', willOpen);
+            if (overlay) overlay.style.display = willOpen ? 'block' : 'none';
+        }
+        function closeSidebarMobile() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            if (sidebar) sidebar.classList.remove('open');
+            if (overlay) overlay.style.display = 'none';
+        }
+        // close on nav click (mobile)
+        document.addEventListener('DOMContentLoaded', function(){
+            document.querySelectorAll('#sidebar a').forEach(function(a){
+                a.addEventListener('click', function(){ if(window.innerWidth <= 1024) closeSidebarMobile(); });
+            });
         });
 
         // Sidebar Dropdown Toggle
