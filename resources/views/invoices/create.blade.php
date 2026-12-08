@@ -62,6 +62,11 @@
                     <input type="text" id="itemPrice" class="input bg-slate-100" readonly>
                 </div>
 
+                <div class="w-36">
+                    <label class="label">الإجمالي</label>
+                    <input type="text" id="itemLineTotal" class="input bg-emerald-50 font-bold text-emerald-700" readonly placeholder="0.00">
+                </div>
+
                 <button type="button" onclick="addItem()" class="btn btn-primary">
                     <i class="fas fa-plus"></i>
                     أضف للفاتورة
@@ -221,6 +226,7 @@
             medicineSearch.value = medicine.name;
 
             document.getElementById('itemPrice').value = medicine.price_hotline;
+            updateLineTotal();
 
             medicineResults.classList.remove('active');
 
@@ -330,6 +336,16 @@
 
         }
 
+        function updateLineTotal() {
+            const qty = parseFloat(document.getElementById('itemQuantity').value) || 0;
+            const price = parseFloat(document.getElementById('itemPrice').value) || 0;
+            const total = qty * price;
+            const el = document.getElementById('itemLineTotal');
+            if (el) el.value = total > 0 ? total.toFixed(2) : '';
+        }
+
+        document.getElementById('itemQuantity').addEventListener('input', updateLineTotal);
+
         function resetItemForm() {
 
             selectedMedicine = null;
@@ -339,6 +355,7 @@
             document.getElementById('itemQuantity').value = '';
 
             document.getElementById('itemPrice').value = '';
+            const lt = document.getElementById('itemLineTotal'); if (lt) lt.value = '';
 
             medicineSearch.focus();
 
@@ -390,7 +407,7 @@
 
             });
 
-            const logoUrl = '{{ asset('images/ain-shams-logo.jpg') }}';
+            const logoUrl = '{{ asset('images/logo.svg') }}';
 
             const printContent = `
                             <!DOCTYPE html>
@@ -619,7 +636,7 @@
                                 </div>
 
                                 <div class="designer">
-                                    Designed by Eng Mohamed Khairy
+                                    
                                 </div>
 
                                 <!-- TABLE -->
@@ -676,11 +693,11 @@
 
                                 <div class="footer">
 
-                                    <span class="invoice-title">قسم الحسابات</span>
+                                    <span class="invoice-title">{{ config('app.name', 'نقاهة') }}</span>
 
-                                    <span class="invoice-title">مدير الشئون المالية والإدارية</span>
+                                    <span class="invoice-title">فاتورة صرف أدوية</span>
 
-                                    <span class="invoice-title">مدير الصيدلية</span>
+                                    <span class="invoice-title">{{ date('Y-m-d') }}</span>
 
                                 </div>
 
@@ -839,6 +856,11 @@
                                     <label class="label">السعر</label>
                                     <input type="text" class="input bg-slate-100 multi-price" data-idx="${idx}" readonly>
                                 </div>
+
+                                <div class="w-32">
+                                    <label class="label">الإجمالي</label>
+                                    <input type="text" class="input bg-emerald-50 font-bold text-emerald-700 multi-line-total" data-idx="" readonly placeholder="0.00">
+                                </div>
                                 <button type="button" onclick="multiAddItem(${idx})" class="btn btn-primary mt-5">
                                     <i class="fas fa-plus"></i> إضافة
                                 </button>
@@ -864,7 +886,15 @@
             }
 
             attachMultiSearchEvents();
+            attachMultiQtyEvents();
             attachMultiDateSync();
+        }
+
+        function attachMultiQtyEvents() {
+            document.querySelectorAll('.multi-qty').forEach(input => {
+                const idx = parseInt(input.getAttribute('data-idx'));
+                input.addEventListener('input', function(){ updateMultiLineTotal(idx); });
+            });
         }
 
         function attachMultiDateSync() {
@@ -874,6 +904,15 @@
                     input.value = newDate;
                 });
             });
+        }
+
+        function updateMultiLineTotal(idx) {
+            const card = document.querySelectorAll('#multiInvoiceContainer .card')[idx];
+            if (!card) return;
+            const qty = parseFloat(card.querySelector('.multi-qty').value) || 0;
+            const price = parseFloat(card.querySelector('.multi-price').value) || 0;
+            const el = card.querySelector('.multi-line-total');
+            if (el) el.value = (qty * price) > 0 ? (qty * price).toFixed(2) : '';
         }
 
         function attachMultiSearchEvents() {
@@ -902,6 +941,7 @@
                                             input.closest('.card').querySelector('.multi-price').value = med.price_hotline;
                                             resultsEl.classList.remove('active');
                                             input.closest('.card').querySelector('.multi-qty').focus();
+                                            updateMultiLineTotal(idx);
                                         };
                                         resultsEl.appendChild(div);
                                     });
@@ -991,8 +1031,8 @@
                 itemsHtml += '<tr class="data-row"><td colspan="2">' + item.name + '</td><td colspan="1">ج.م ' + item.price.toFixed(3) + '</td><td>' + item.quantity + '</td><td>' + item.subtotal.toFixed(2) + '</td></tr>';
             });
             let total = data.items.reduce((sum, it) => sum + it.subtotal, 0);
-            const logoUrl = '{{ asset('images/ain-shams-logo.jpg') }}';
-            const printContent = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة صرف</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap\');*{margin:0;padding:0;box-sizing:border-box}body{background:#d0d0d0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;font-family:\'Cairo\',Arial,sans-serif;padding:30px 0}.page{background:#f5f5f0;width:720px;padding:30px 35px 40px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}.header{display:flex;justify-content:flex-start;align-items:flex-start;margin-bottom:10px}.logo-area{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.logo-area img{width:70px;height:70px;object-fit:contain}.clinic-name{font-size:13px;font-weight:700;color:#222}.clinic-sub{font-size:10px;color:#444}.invoice-title{text-align:center;font-size:16px;font-weight:700;margin:8px 0 4px;color:#111}.designer{font-size:9px;color:#888;margin-bottom:8px;direction:ltr;text-align:left}.table-wrapper{border:2.5px solid #000;overflow:hidden}table{width:100%;border-collapse:collapse;font-size:12.5px;color:#111}th,td{border:1.5px solid #000 !important;padding:6px 10px;text-align:revert}.date-row td{background:#fff;font-weight:600;width:34%}.col-headers th{background:#fff;font-weight:700;font-size:12px}.data-row td{background:#fff}.total-row td{background:#fff;font-weight:700;font-size:13px}.total-row .total-label{text-align:right;padding-right:20px;font-size:12px;letter-spacing:1px;border-left:0 !important}.footer{display:flex;justify-content:space-between;margin-top:30px;font-size:12px;font-weight:600;color:#222;padding:0 10px}.footer span{text-align:center}@media print{body{background:none;padding:0}.page{box-shadow:none}table,th,td{border:1.5px solid #000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.total-row .total-label{border-left:0 !important}}</style></head><body><div class="page"><div class="header"><div class="logo-area"><img src="' + logoUrl + '" alt="مستشفيات جامعة عين شمس"><div class="clinic-name">قسم الحسابات</div><div class="clinic-sub">مرسل الى حقوق مكافحة وعلاج الإدمان</div></div></div><div class="invoice-title">فاتورة رقم ' + refNum + '</div><div class="designer">Designed by Eng Mohamed Khairy</div><div class="table-wrapper"><table><tr class="date-row"><td>الاسم</td><td colspan="2">' + patientName + '</td><td>تاريخ الصرف</td><td>' + date + '</td></tr><tr class="col-headers"><th colspan="2">الصنف</th><th>سعر القرص</th><th>المصرف</th><th>القيمة</th></tr>' + itemsHtml + '<tr class="total-row"><td colspan="2" class="total-label">الإجمالي</td><td colspan="2" style="border-right-width:0 !important;">ج.م</td><td>' + total.toFixed(2) + '</td></tr></table></div><div class="footer"><span>قسم الحسابات</span><span>مدير الشئون المالية والإدارية</span><span>مدير الصيدلية</span></div></div><script>window.onload=()=>{setTimeout(()=>window.print(),400)}<\/script></body></html>';
+            const logoUrl = '{{ asset('images/logo.svg') }}';
+            const printContent = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة صرف</title><style>@import url(\'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap\');*{margin:0;padding:0;box-sizing:border-box}body{background:#d0d0d0;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;font-family:\'Cairo\',Arial,sans-serif;padding:30px 0}.page{background:#f5f5f0;width:720px;padding:30px 35px 40px;box-shadow:0 4px 20px rgba(0,0,0,0.3)}.header{display:flex;justify-content:flex-start;align-items:flex-start;margin-bottom:10px}.logo-area{display:flex;flex-direction:column;align-items:flex-start;gap:3px}.logo-area img{width:70px;height:70px;object-fit:contain}.clinic-name{font-size:13px;font-weight:700;color:#222}.clinic-sub{font-size:10px;color:#444}.invoice-title{text-align:center;font-size:16px;font-weight:700;margin:8px 0 4px;color:#111}.designer{font-size:9px;color:#888;margin-bottom:8px;direction:ltr;text-align:left}.table-wrapper{border:2.5px solid #000;overflow:hidden}table{width:100%;border-collapse:collapse;font-size:12.5px;color:#111}th,td{border:1.5px solid #000 !important;padding:6px 10px;text-align:revert}.date-row td{background:#fff;font-weight:600;width:34%}.col-headers th{background:#fff;font-weight:700;font-size:12px}.data-row td{background:#fff}.total-row td{background:#fff;font-weight:700;font-size:13px}.total-row .total-label{text-align:right;padding-right:20px;font-size:12px;letter-spacing:1px;border-left:0 !important}.footer{display:flex;justify-content:space-between;margin-top:30px;font-size:12px;font-weight:600;color:#222;padding:0 10px}.footer span{text-align:center}@media print{body{background:none;padding:0}.page{box-shadow:none}table,th,td{border:1.5px solid #000 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.total-row .total-label{border-left:0 !important}}</style></head><body><div class="page"><div class="header"><div class="logo-area"><img src="' + logoUrl + '" alt="مستشفيات جامعة عين شمس"><div class="clinic-name">قسم الحسابات</div><div class="clinic-sub">مرسل الى حقوق مكافحة وعلاج الإدمان</div></div></div><div class="invoice-title">فاتورة رقم ' + refNum + '</div><div class="designer"></div><div class="table-wrapper"><table><tr class="date-row"><td>الاسم</td><td colspan="2">' + patientName + '</td><td>تاريخ الصرف</td><td>' + date + '</td></tr><tr class="col-headers"><th colspan="2">الصنف</th><th>سعر القرص</th><th>المصرف</th><th>القيمة</th></tr>' + itemsHtml + '<tr class="total-row"><td colspan="2" class="total-label">الإجمالي</td><td colspan="2" style="border-right-width:0 !important;">ج.م</td><td>' + total.toFixed(2) + '</td></tr></table></div><div class="footer"><span>قسم الحسابات</span><span>مدير الشئون المالية والإدارية</span><span>مدير الصيدلية</span></div></div><script>window.onload=()=>{setTimeout(()=>window.print(),400)}<\/script></body></html>';
             const w = window.open('', '_blank');
             w.document.write(printContent);
             w.document.close();

@@ -517,6 +517,31 @@
             border-color: #fecaca;
             color: #991b1b;
         }
+    
+        @media (max-width: 1024px) {
+            .sidebar { transform: translateX(100%); transition: transform .2s ease; z-index: 60; }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-right: 0 !important; }
+        }
+        @media (max-width: 768px) {
+            .p-6 { padding: 1rem !important; }
+            .p-8 { padding: 1rem !important; }
+            .text-3xl { font-size: 1.5rem !important; line-height: 2rem !important; }
+            .stat .v { font-size: 1.4rem; }
+            .btn { white-space: normal; }
+            .card { border-radius: .85rem; }
+            table.data { min-width: 640px; }
+        }
+        .table-wrap { overflow-x:auto; -webkit-overflow-scrolling:touch; width:100%; }
+        .page-header, .header-row { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+        img, svg { max-width:100%; height:auto; }
+        .main-content { min-width:0; }
+        @media (min-width: 1025px){ #sidebarOverlay{display:none !important;} }
+        @media (max-width: 640px) {
+            .topbar-user-name { display:none; }
+            .brand-sub { display:none; }
+        }
+
     </style>
     @stack('styles')
 </head>
@@ -546,7 +571,6 @@
                     </div>
                 </div>
                 <nav>
-                    <nav>
                         @if(auth()->user()->hasPermission('dashboard'))
                             <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
                                 onclick="showLoader()">
@@ -676,6 +700,7 @@
                         @csrf
                     </form>
             </aside>
+            <div id="sidebarOverlay" onclick="document.getElementById('sidebar').classList.remove('open');this.classList.remove('show')" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:55"></div>
 
             <!-- Main Content -->
             <main class="flex-1 min-w-0 main-content">
@@ -684,7 +709,7 @@
                 <header class="topbar">
                     <div class="flex items-center gap-3">
                         <button class="md:hidden text-slate-600"
-                            onclick="document.getElementById('sidebar').classList.toggle('open')">
+                            onclick="document.getElementById('sidebar').classList.toggle('open');var ov=document.getElementById('sidebarOverlay');if(ov){ov.style.display=document.getElementById('sidebar').classList.contains('open')?'block':'none';}" >
                             <i class="fas fa-bars text-xl"></i>
                         </button>
 

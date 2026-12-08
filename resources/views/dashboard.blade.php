@@ -56,7 +56,7 @@
     <h2 class="text-lg font-extrabold text-slate-900 mb-3">الشاشات الرئيسية</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <a href="{{ route('medicines.index') }}"
-            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
+            class="card p-6 bg-sky-100 hover:bg-sky-200 text-slate-900 shadow-sm transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">📖</span>
                 <span class="pill pill-amber">إدارة</span>
@@ -66,7 +66,7 @@
         </a>
 
         <a href="{{ route('units.index') }}"
-            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
+            class="card p-6 bg-sky-100 hover:bg-sky-200 text-slate-900 shadow-sm transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">🔣</span>
                 <span class="pill pill-amber">إدارة</span>
@@ -76,7 +76,7 @@
         </a>
 
         <a href="{{ route('stock.index') }}"
-            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
+            class="card p-6 bg-sky-100 hover:bg-sky-200 text-slate-900 shadow-sm transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">📦</span>
                 <span class="pill pill-blue">إدخال</span>
@@ -86,7 +86,7 @@
         </a>
 
         <a href="{{ route('invoices.create') }}"
-            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
+            class="card p-6 bg-sky-100 hover:bg-sky-200 text-slate-900 shadow-sm transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">🧾</span>
                 <span class="pill pill-violet">تقارير</span>
@@ -96,7 +96,7 @@
         </a>
 
         <a href="{{ route('reports.monthly') }}"
-            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
+            class="card p-6 bg-sky-100 hover:bg-sky-200 text-slate-900 shadow-sm transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">📊</span>
                 <span class="pill pill-violet">تقارير</span>
@@ -106,7 +106,7 @@
         </a>
 
         <a href="{{ route('reports.inventory') }}"
-            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
+            class="card p-6 bg-sky-100 hover:bg-sky-200 text-slate-900 shadow-sm transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">🗂️</span>
                 <span class="pill pill-violet">تقارير</span>
