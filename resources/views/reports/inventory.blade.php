@@ -6,6 +6,7 @@
 
 @section('content')
     <!-- Filter Form -->
+
     <div class="card p-5 mb-5">
         <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-3">
             <div>
@@ -60,7 +61,7 @@
         </div>
 
         <div class="table-wrap">
-            <table class="data" id="inventoryTable">
+            <table class="data data-table" id="inventoryTable">
                 <thead>
                     <tr>
                         <th>الصنف</th>
@@ -71,7 +72,7 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($inventory as $item)
+                    @foreach($inventory as $item)
                         <tr>
                             <td class="font-semibold">{{ $item->medicine->name }}</td>
                             <td>{{ $item->medicine->unitType->name }}</td>
@@ -81,13 +82,8 @@
                                 {{ $item->remaining }}
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="5" class="text-center py-8 text-slate-500">
-                                لا توجد بيانات للعرض في هذه الفترة
-                            </td>
-                        </tr>
-                    @endforelse
+                    @endforeach
+
                 </tbody>
             </table>
         </div>
@@ -141,6 +137,30 @@
             }
         });
 
+        // Enter key navigation
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON')) return;
+            if (e.target.tagName === 'INPUT') {
+                const results = e.target.parentElement?.querySelector('.smart-search-results');
+                if (results?.classList.contains('active') && results.children.length > 0) {
+                    const first = results.querySelector('.smart-search-item');
+                    if (first && !first.textContent.includes('لا يوجد')) {
+                        first.click();
+                        e.preventDefault();
+                        return;
+                    }
+                }
+            }
+            if (e.target.tagName === 'BUTTON') return;
+            e.preventDefault();
+            const scope = document.querySelector('main') || document;
+            const focusable = Array.from(scope.querySelectorAll('input:not([readonly]):not([type="hidden"]), button:not([disabled])'));
+            const idx = focusable.indexOf(e.target);
+            if (idx > -1 && idx < focusable.length - 1) {
+                focusable[idx + 1].focus();
+            }
+        });
+
         function printInventory() {
             const printWindow = window.open('', '_blank');
             const fromDate = '{{ $fromDate }}';
@@ -149,33 +169,40 @@
 
 
             printWindow.document.write(`
-            <!DOCTYPE html>
-            <html dir="rtl">
-            <head>
-                <meta charset="utf-8">
-                <title>تقرير الجرد</title>
-<style>
-                    * { font-family: 'Cairo', sans-serif; }
-                    body { padding: 20px; }
-                    h1 { text-align: center; margin-bottom: 10px; }
-                    .info { text-align: center; margin-bottom: 20px; color: #666; }
-                    table { width: 100%; border-collapse: collapse; }
-                    th, td { border: 1px solid #ddd; padding: 8px; text-align: right; }
-                    th { background: #f1f5f9; font-weight: 600; }
-                    .low { color: #dc2626; font-weight: bold; }
-                </style>
-            </head>
-            <body>
-                <h1>تقرير الجرد</h1>
-                <div class="info">من ${fromDate} إلى ${toDate}<br>الموظف: ${user}</div>
-                ${document.getElementById('inventoryTable').outerHTML}
-                <div style="margin-top: 20px; text-align: center; font-size: 12px; color: #999;">
-                    تم إصدار هذا التقرير بواسطة: {{ auth()->user()->name }} - {{ now()->format('Y-m-d H:i') }}
-                </div>
-                <script>window.onload = () => setTimeout(() => window.print(), 500);<\/script>
-            </body>
-            </html>
-        `);
+                                                                                                                        <!DOCTYPE html>
+                                                                                                                        <html dir="rtl">
+                                                                                                                        <head>
+                                                                                                                            <meta charset="utf-8">
+                                                                                                                            <title>تقرير الجرد</title>
+                                                                                                                            <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+                                                                                                                            <style>
+                                                                                                                                * { font-family: 'Cairo', sans-serif; box-sizing: border-box; }
+                                                                                                                                body { padding: 20px; }
+                                                                                                                                h1 { text-align: center; margin-bottom: 10px; }
+                                                                                                                                .info { text-align: center; margin-bottom: 20px; color: #666; }
+                                                                                                                                table { width: 600px !important; margin: 0 auto; border-collapse: collapse; table-layout: fixed; }
+                                                                                                                                th, td { border: 1px solid #000; padding: 4px; text-align: center; font-size: 11px; word-wrap: break-word; overflow: hidden; }
+                                                                                                                                th { background: #fff; font-weight: 700; }
+                                                                                                                                /* Final precise widths provided by user */
+                                                                                                                                th:nth-child(1), td:nth-child(1) { text-align: right; width: 51px !important; } /* الصنف */
+                                                                                                                                th:nth-child(2), td:nth-child(2) { width: 15px !important; } /* الوحدة */
+                                                                                                                                th:nth-child(3), td:nth-child(3) { width: 15px !important; } /* الرصيد */
+                                                                                                                                th:nth-child(4), td:nth-child(4) { width: 15px !important; } /* المنصرف */
+                                                                                                                                th:nth-child(5), td:nth-child(5) { width: 15px !important; } /* المتبقي */
+                                                                                                                                .low { color: #000; font-weight: bold; }
+                                                                                                                            </style>
+                                                                                                                        </head>
+                                                                                                                        <body>
+                                                                                                                            <h1>تقرير الجرد</h1>
+                                                                                                                            <div class="info">من ${fromDate} إلى ${toDate}<br>الموظف: ${user}</div>
+                                                                                                                            ${document.getElementById('inventoryTable').outerHTML}
+                                                                                                                            <div style="margin-top: 20px; text-align: center; font-size: 11px; color: #999;">
+                                                                                                                                تم إصدار هذا التقرير بواسطة: {{ auth()->user()->name }} - {{ now()->format('Y-m-d H:i') }}
+                                                                                                                            </div>
+                                                                                                                            <script>window.onload = () => setTimeout(() => window.print(), 500);<\/script>
+                                                                                                                        </body>
+                                                                                                                        </html>
+                                                                                                                    `);
             printWindow.document.close();
         }
     </script>

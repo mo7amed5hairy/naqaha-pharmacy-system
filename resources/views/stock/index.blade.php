@@ -20,36 +20,46 @@
             11 => 'نوفمبر',
             12 => 'ديسمبر'
         ];
-        $monthName = $arabicMonths[$month] ?? $month;
+        $monthName = isset($month) ? ($arabicMonths[(int) $month] ?? $month) : '';
     @endphp
 
+    @if(session('success'))
+        <div class="alert alert-success mb-4">{{ session('success') }}</div>
+    @endif
+
+    @if($errors->any())
+        <div class="alert alert-danger mb-4">
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
+    @endif
+
     <!-- View Filter -->
-    <div class="card p-5 mb-5 bg-sky-50 border-sky-100">
+    <div class="card p-5 bg-sky-50 border-sky-100 sky-blue">
         <form method="GET" action="{{ route('stock.index') }}" class="flex items-end gap-3 flex-wrap">
             <div>
                 <label class="label text-sky-800">عرض أرصدة شهر</label>
-                <div class="flex gap-2">
-                    <select name="stock_date" class="input min-w-[150px]" onchange="this.form.submit()">
-                        @for($i = -6; $i <= 6; $i++)
-                            @php $d = now()->addMonths($i)->startOfMonth(); @endphp
-                            <option value="{{ $d->format('Y-m-d') }}" {{ $stockDate == $d->format('Y-m-d') ? 'selected' : '' }}>
-                                {{ $arabicMonths[$d->month] }} {{ $d->year }}
-                            </option>
-                        @endfor
-                    </select>
-                    <button type="submit" class="btn btn-primary">عرض</button>
-                </div>
+                <select name="stock_date" class="input min-w-[150px]" onchange="this.form.submit()">
+                    @for($i = -6; $i <= 6; $i++)
+                        @php $d = now()->addMonths($i)->startOfMonth(); @endphp
+                        <option value="{{ $d->format('Y-m-d') }}" {{ $stockDate == $d->format('Y-m-d') ? 'selected' : '' }}>
+                            {{ $arabicMonths[$d->month] }} {{ $d->year }}
+                        </option>
+                    @endfor
+                </select>
             </div>
-            <div class="text-sm text-slate-500 mb-2 mr-auto italic">
+            <div class="text-sm text-slate-500 mb-2 mr-auto italic hidden lg:block">
                 <i class="fas fa-info-circle"></i> يمكنك التنقل بين الشهور لعرض العهدة السابقة أو المستقبلية.
             </div>
         </form>
     </div>
-
+    </div>
     <!-- Add Stock Form -->
     <div class="card p-5 mb-5">
         <div class="mb-4 text-slate-700 font-bold border-b pb-2">إضافة / تعديل رصيد صنف</div>
-        <form method="POST" action="{{ route('stock.store') }}" class="grid grid-cols-1 md:grid-cols-4 gap-3">
+        <form method="POST" action="{{ route('stock.store') }}" data-draft-type="stock"
+            class="grid grid-cols-1 md:grid-cols-4 gap-3">
             @csrf
             <div>
                 <label class="label">تاريخ الرصيد</label>
@@ -81,7 +91,7 @@
     <div class="card p-5">
         <h3 class="font-extrabold text-slate-900 mb-3">أرصدة شهر {{ $monthName }} {{ $year }}</h3>
         <div class="table-wrap">
-            <table class="data">
+            <table class="data data-table">
                 <thead>
                     <tr>
                         <th>الدواء</th>
@@ -93,14 +103,10 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse($stock as $item)
+                    @foreach($stock as $item)
                         @php
-                            $dispensed = App\Models\DispensedMedicine::where('user_id', auth()->id())
-                                ->where('medicine_id', $item->medicine_id)
-                                ->whereMonth('dispense_date', $item->stock_date->month)
-                                ->whereYear('dispense_date', $item->stock_date->year)
-                                ->sum('quantity');
-                            $opening = $item->quantity + $dispensed;
+                            $opening = $item->quantity;
+                            $dispensed = $item->dispensed;
                             $remaining = $opening - $dispensed;
                         @endphp
                         <tr>
@@ -112,32 +118,38 @@
                                 {{ $remaining }}
                             </td>
                             <td>
-                                <button onclick="editStock({{ $item->id }}, {{ $item->quantity }})" class="btn btn-ghost">
+                                <button onclick="editStock({{ $item->id }}, {{ $item->quantity }}, {{ $item->dispensed }})"
+                                    class="btn btn-ghost">
                                     <i class="fas fa-edit"></i>
                                 </button>
                             </td>
                         </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center py-8 text-slate-500">
-                                لا توجد أرصدة مسجلة لهذا الشهر
-                            </td>
-                        </tr>
-                    @endforelse
+                    @endforeach
+
                 </tbody>
             </table>
         </div>
+
+        <!-- DataTable will handle inner pagination -->
     </div>
+
 
     <!-- Edit Stock Modal -->
     <div id="editStockModal" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50">
         <div class="card p-6 w-full max-w-sm mx-4">
             <h3 class="font-extrabold text-slate-900 mb-4">تعديل الرصيد</h3>
-            <form id="editStockForm" method="POST">
+            <form id="editStockForm" method="POST" data-draft-type="stock">
                 @csrf
                 @method('PUT')
-                <label class="label">الكمية</label>
-                <input type="number" name="quantity" id="editStockQuantity" class="input mb-4" min="0" required>
+                <input type="hidden" name="stock_id" id="editStockId">
+                <label class="label">رصيد أول الشهر</label>
+                <input type="number" name="quantity" id="editStockOpening" class="input mb-3" min="0"
+                    oninput="calcRemaining()">
+                <label class="label">المنصرف</label>
+                <input type="number" name="dispensed" id="editStockDispensed" class="input mb-3" min="0" readonly
+                    style="background:#f1f5f9;">
+                <label class="label">المتبقى</label>
+                <input type="number" id="editStockQuantity" class="input mb-4" min="0" readonly style="background:#f1f5f9;">
                 <div class="flex gap-2">
                     <button type="button" onclick="closeStockModal()" class="btn btn-ghost flex-1">إلغاء</button>
                     <button type="submit" class="btn btn-success flex-1">حفظ</button>
@@ -171,18 +183,18 @@
                         medicineResults.innerHTML = '';
                         if (data.length === 0) {
                             medicineResults.innerHTML = `
-                                    <div class="smart-search-item text-slate-500">
-                                        <i class="fas fa-plus-circle ml-1"></i> "${query}" - اضغط Enter لإضافة دواء جديد
-                                    </div>
-                                `;
+                                                                                    <div class="smart-search-item text-slate-500">
+                                                                                        <i class="fas fa-plus-circle ml-1"></i> "${query}" - اضغط Enter لإضافة دواء جديد
+                                                                                    </div>
+                                                                                `;
                         } else {
                             data.forEach(med => {
                                 const div = document.createElement('div');
                                 div.className = 'smart-search-item';
                                 div.innerHTML = `
-                                        <div class="font-semibold">${med.name}</div>
-                                        <div class="text-xs text-slate-500">${med.unit_type?.name || ''} - سعر: ${med.price_hotline}</div>
-                                    `;
+                                                                                        <div class="font-semibold">${med.name}</div>
+                                                                                        <div class="text-xs text-slate-500">${med.unit_type?.name || ''} - سعر: ${med.price_hotline}</div>
+                                                                                    `;
                                 div.onclick = () => selectMedicine(med);
                                 medicineResults.appendChild(div);
                             });
@@ -196,6 +208,8 @@
             medicineSearch.value = medicine.name;
             medicineId.value = medicine.id;
             medicineResults.classList.remove('active');
+            const qty = document.querySelector('input[name="quantity"]');
+            if (qty) qty.focus();
         }
 
         // Add new medicine on Enter if not found
@@ -213,16 +227,51 @@
             }
         });
 
-        function editStock(id, quantity) {
-            document.getElementById('editStockQuantity').value = quantity;
+        function editStock(id, opening, dispensed) {
+            document.getElementById('editStockOpening').value = opening;
+            document.getElementById('editStockDispensed').value = dispensed;
+            document.getElementById('editStockId').value = id;
+            calcRemaining();
             document.getElementById('editStockForm').action = '{{ url('/stock') }}' + '/' + id;
             document.getElementById('editStockModal').classList.remove('hidden');
             document.getElementById('editStockModal').classList.add('flex');
+            document.getElementById('editStockForm').dispatchEvent(new Event('draft:capture'));
+        }
+
+        function calcRemaining() {
+            const opening = parseInt(document.getElementById('editStockOpening').value) || 0;
+            const dispensed = parseInt(document.getElementById('editStockDispensed').value) || 0;
+            const remaining = Math.max(0, opening - dispensed);
+            document.getElementById('editStockQuantity').value = remaining;
         }
 
         function closeStockModal() {
             document.getElementById('editStockModal').classList.add('hidden');
             document.getElementById('editStockModal').classList.remove('flex');
         }
+
+        // Enter key navigation
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON')) return;
+            if (e.target.tagName === 'INPUT') {
+                const results = e.target.parentElement?.querySelector('.smart-search-results');
+                if (results?.classList.contains('active') && results.children.length > 0) {
+                    const first = results.querySelector('.smart-search-item');
+                    if (first && !first.textContent.includes('اضغط Enter')) {
+                        first.click();
+                        e.preventDefault();
+                        return;
+                    }
+                }
+            }
+            if (e.target.tagName === 'BUTTON') return;
+            e.preventDefault();
+            const scope = document.querySelector('main') || document;
+            const focusable = Array.from(scope.querySelectorAll('input:not([readonly]):not([type="hidden"]), button:not([disabled])'));
+            const idx = focusable.indexOf(e.target);
+            if (idx > -1 && idx < focusable.length - 1) {
+                focusable[idx + 1].focus();
+            }
+        });
     </script>
 @endpush

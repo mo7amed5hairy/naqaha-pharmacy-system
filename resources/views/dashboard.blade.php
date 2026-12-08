@@ -5,35 +5,31 @@
 @section('page-subtitle', 'القائمة حسب العهدة (كود الموظف: ' . auth()->user()->employee_code . ')')
 
 @section('content')
-    <!-- Scheduler Monitor (Temporary for verification) -->
-    <div class="mb-6">
-        <div
-            class="card p-4 flex items-center justify-between {{ $schedulerActive ? 'bg-emerald-50 border-emerald-100' : 'bg-rose-50 border-rose-100' }}">
-            <div class="flex items-center gap-3">
-                <div
-                    class="w-10 h-10 rounded-full flex items-center justify-center {{ $schedulerActive ? 'bg-emerald-500 text-white' : 'bg-rose-500 text-white' }}">
-                    <i class="fas {{ $schedulerActive ? 'fa-check-circle' : 'fa-times-circle' }} text-xl"></i>
-                </div>
-                <div>
-                    <div class="font-extrabold text-sm {{ $schedulerActive ? 'text-emerald-900' : 'text-rose-900' }}">
-                        حالة الترحيل التلقائى لرصيد الأدوية
+    {{-- يظهر فقط عند تفعيل الترحيل التلقائي من صفحة المسودات. --}}
+    @if($stockAutoTransfer['enabled'])
+        <div class="mb-6">
+            <div class="card p-4 flex items-center justify-between bg-emerald-50 border-emerald-100">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-500 text-white">
+                        <i class="fas fa-check-circle text-xl"></i>
                     </div>
-
-                    <p class="text-xs {{ $schedulerActive ? 'text-emerald-700' : 'text-rose-700' }} mt-0.5">
-                        آخر استجابة من :
-                        {{ $lastRun ? \Carbon\Carbon::parse($lastRun)->diffForHumans() : 'لم يبق التفعيل بعد' }}
-                    </p>
+                    <div>
+                        <div class="font-extrabold text-sm text-emerald-900">
+                            الترحيل التلقائي لأرصدة الأدوية
+                        </div>
+                        <p class="text-xs text-emerald-700 mt-0.5">
+                            مفعل — التنفيذ القادم: {{ $stockAutoTransfer['nextDueLabel'] }}
+                            @if($stockAutoTransfer['lastRun'])
+                                &nbsp;|&nbsp; آخر ترحيل:
+                                {{ \Carbon\Carbon::parse($stockAutoTransfer['lastRun'])->diffForHumans() }}
+                            @endif
+                        </p>
+                    </div>
                 </div>
-            </div>
-            <div>
-                @if($schedulerActive)
-                    <span class="pill pill-green">متصل ويعمل</span>
-                @else
-                    <span class="pill pill-rose text-white! bg-rose-600!">غير متصل (تأكد من تشغيل ملف BAT)</span>
-                @endif
+                <span class="pill pill-green">مفعل</span>
             </div>
         </div>
-    </div>
+    @endif
 
     <!-- Stats -->
 
@@ -59,7 +55,8 @@
     <!-- Menu Cards -->
     <h2 class="text-lg font-extrabold text-slate-900 mb-3">الشاشات الرئيسية</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <a href="{{ route('medicines.index') }}" class="card p-5 hover:shadow-lg transition block">
+        <a href="{{ route('medicines.index') }}"
+            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">📖</span>
                 <span class="pill pill-amber">إدارة</span>
@@ -68,7 +65,8 @@
             <div class="text-sm text-slate-500 mt-1 leading-6">إضافة وتعديل الأدوية والأسعار</div>
         </a>
 
-        <a href="{{ route('units.index') }}" class="card p-5 hover:shadow-lg transition block">
+        <a href="{{ route('units.index') }}"
+            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">🔣</span>
                 <span class="pill pill-amber">إدارة</span>
@@ -77,7 +75,8 @@
             <div class="text-sm text-slate-500 mt-1 leading-6">قرص — كبسولة — كيس — أمبول — زجاجة</div>
         </a>
 
-        <a href="{{ route('stock.index') }}" class="card p-5 hover:shadow-lg transition block">
+        <a href="{{ route('stock.index') }}"
+            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">📦</span>
                 <span class="pill pill-blue">إدخال</span>
@@ -86,7 +85,8 @@
             <div class="text-sm text-slate-500 mt-1 leading-6">إدخال الرصيد الشهري</div>
         </a>
 
-        <a href="{{ route('invoices.create') }}" class="card p-5 hover:shadow-lg transition block">
+        <a href="{{ route('invoices.create') }}"
+            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">🧾</span>
                 <span class="pill pill-violet">تقارير</span>
@@ -95,7 +95,8 @@
             <div class="text-sm text-slate-500 mt-1 leading-6">صرف الأدوية للمرضى</div>
         </a>
 
-        <a href="{{ route('reports.monthly') }}" class="card p-5 hover:shadow-lg transition block">
+        <a href="{{ route('reports.monthly') }}"
+            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">📊</span>
                 <span class="pill pill-violet">تقارير</span>
@@ -104,7 +105,8 @@
             <div class="text-sm text-slate-500 mt-1 leading-6">إجمالي كل صنف يومياً — للشطب</div>
         </a>
 
-        <a href="{{ route('reports.inventory') }}" class="card p-5 hover:shadow-lg transition block">
+        <a href="{{ route('reports.inventory') }}"
+            class="card sky-blue p-6 bg-sky-500 hover:bg-sky-600 text-white shadow-lg shadow-sky-200/50 transition-all duration-300 block group transform hover:-translate-y-1">
             <div class="flex items-center justify-between mb-3">
                 <span class="text-3xl">🗂️</span>
                 <span class="pill pill-violet">تقارير</span>

@@ -6,11 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'نقاهة - نظام إدارة الصيدليات')</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="{{ asset('js/tailwind.js') }}"></script>
-    <link rel="stylesheet" href="{{ asset('css/fontawesome.min.css') }}">
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💊</text></svg>">
     <style>
         * {
             font-family: 'Cairo', 'Noto Naskh Arabic', 'Segoe UI', Tahoma, Arial, sans-serif;
@@ -29,6 +26,10 @@
             border: 1px solid #e2e8f0;
             border-radius: 1rem;
             box-shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px -12px rgba(15, 23, 42, .08);
+        }
+
+        .sky-blue {
+            background-color: var(--color-sky-50);
         }
 
         .btn {
@@ -146,6 +147,7 @@
             overflow: auto;
             border-radius: .75rem;
             border: 1px solid #e2e8f0;
+            padding: 1rem;
         }
 
         table.data {
@@ -166,6 +168,17 @@
             border: 1px solid #94a3b8;
         }
 
+        table.dataTable thead th,
+        table.dataTable thead td,
+        table.dataTable tfoot th,
+        table.dataTable tfoot td,
+        table.dataTable thead th.dt-head-left,
+        table.dataTable thead td.dt-head-left,
+        table.dataTable tfoot th.dt-head-left,
+        table.dataTable tfoot td.dt-head-left {
+            text-align: inherit !important;
+        }
+
         table.data tbody tr:hover {
             background: #f8fafc;
         }
@@ -179,10 +192,18 @@
             color: #fff !important;
         }
 
+
+        .logo-section {
+            background: #fff;
+            padding: .5rem;
+            border: 1px solid #ccc;
+            border-radius: .5rem;
+        }
+
+
         .sidebar {
             width: 260px;
             flex-shrink: 0;
-            background: white;
             border-left: 1px solid #e2e8f0;
             min-height: 100vh;
             padding: 1.25rem;
@@ -203,7 +224,7 @@
         }
 
         .sidebar a:hover {
-            background: #f1f5f9;
+            background: #dbe6ed;
         }
 
         .sidebar a.active {
@@ -212,7 +233,46 @@
             box-shadow: 0 6px 16px -6px rgba(2, 132, 199, .5);
         }
 
+        .sidebar-group-btn {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: .65rem .85rem;
+            border-radius: .6rem;
+            color: #334155;
+            font-weight: 600;
+            font-size: .9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .sidebar-group-btn:hover {
+            background: #f1f5f9;
+        }
+
+        .sidebar-dropdown {
+            display: none;
+            padding-right: 1.25rem;
+            margin-top: 0.25rem;
+            border-right: 2px solid #f1f5f9;
+            margin-right: 0.75rem;
+        }
+
+        .sidebar-dropdown.show {
+            display: block;
+        }
+
+        .sidebar-group-btn .chevron {
+            transition: transform 0.2s;
+            font-size: 0.7rem;
+        }
+
+        .sidebar-group-btn.open .chevron {
+            transform: rotate(-90deg);
+        }
+
         .topbar {
+
             background: white;
             border-bottom: 1px solid #e2e8f0;
             padding: .9rem 1.5rem;
@@ -377,6 +437,82 @@
         .smart-search-item:last-child {
             border-bottom: none;
         }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current {
+            background: #0ea5e9 !important;
+            color: white !important;
+            border: 1px solid #0ea5e9 !important;
+            border-radius: 0.5rem !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            border: 1px solid #e2e8f0 !important;
+            border-radius: 0.5rem !important;
+            padding: 0.4rem 0.75rem !important;
+            margin-right: 0.5rem !important;
+        }
+
+        .dataTables_length select {
+            padding: 0px !important;
+        }
+
+        .dataTables_filter {
+            margin-bottom: 1rem !important;
+        }
+
+        /* Offline drafts sync indicator */
+        .draft-sync-pill {
+            position: fixed;
+            bottom: 16px;
+            left: 16px;
+            z-index: 70;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, .15);
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            color: #475569;
+            transition: background-color .2s, color .2s, border-color .2s;
+        }
+
+        .draft-sync-pill[hidden] {
+            display: none;
+        }
+
+        .draft-sync-pill[data-state="local"] {
+            background: #fef9c3;
+            border-color: #fde68a;
+            color: #854d0e;
+        }
+
+        .draft-sync-pill[data-state="syncing"] {
+            background: #e0f2fe;
+            border-color: #bae6fd;
+            color: #075985;
+        }
+
+        .draft-sync-pill[data-state="synced"] {
+            background: #dcfce7;
+            border-color: #bbf7d0;
+            color: #166534;
+        }
+
+        .draft-sync-pill[data-state="offline"] {
+            background: #ffe4e6;
+            border-color: #fecdd3;
+            color: #9f1239;
+        }
+
+        .draft-sync-pill[data-state="error"] {
+            background: #fee2e2;
+            border-color: #fecaca;
+            color: #991b1b;
+        }
     </style>
     @stack('styles')
 </head>
@@ -393,11 +529,11 @@
     @auth
         <div class="flex min-h-screen">
             <!-- Sidebar -->
-            <aside class="sidebar" id="sidebar">
-                <div class="flex items-center gap-3 mb-6 px-2">
+            <aside class="sidebar sky-blue bg-slate-50 border-emerald-500/10" id="sidebar">
+                <div class="logo-section flex items-center gap-3 mb-6 px-2">
                     <div
-                        class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white text-xl overflow-hidden p-1">
-                        <img src="{{ asset('images/logo.svg') }}" alt="شعار نقاهة" class="w-full h-full object-contain">
+                        class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white text-xl">
+                        <img src="{{ asset('images/logo.svg') }}" alt="Logo">
                     </div>
                     <div>
                         <span class="text-sm text-slate-500 whitespace-nowrap">نقاهة</span>
@@ -406,51 +542,135 @@
                     </div>
                 </div>
                 <nav>
-                    <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
-                        onclick="showLoader()">
-                        <i class="fas fa-home"></i><span>الرئيسية</span>
-                    </a>
-                    <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}"
-                        onclick="showLoader()">
-                        <i class="fas fa-users-cog"></i><span>إدارة المستخدمين</span>
-                    </a>
+                    <nav>
+                        @if(auth()->user()->hasPermission('dashboard'))
+                            <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'active' : '' }}"
+                                onclick="showLoader()">
+                                <i class="fas fa-home"></i><span>الرئيسية</span>
+                            </a>
+                        @endif
 
-                    <a href="{{ route('medicines.index') }}" class="{{ request()->routeIs('medicines.*') ? 'active' : '' }}"
-                        onclick="showLoader()">
-                        <i class="fas fa-book-medical"></i><span>قاموس الأدوية</span>
-                    </a>
-                    <a href="{{ route('units.index') }}" class="{{ request()->routeIs('units.*') ? 'active' : '' }}"
-                        onclick="showLoader()">
-                        <i class="fas fa-shapes"></i><span>أنواع الوحدات</span>
-                    </a>
-                    <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'active' : '' }}"
-                        onclick="showLoader()">
-                        <i class="fas fa-boxes"></i><span>أرصدة الأدوية</span>
-                    </a>
-                    <a href="{{ route('dispensed-medicines.index') }}"
-                        class="{{ request()->routeIs('dispensed-medicines.*') ? 'active' : '' }}" onclick="showLoader()">
-                        <i class="fas fa-pills"></i><span>الأدوية المنصرفة</span>
-                    </a>
-                    <a href="{{ route('invoices.create') }}"
-                        class="{{ request()->routeIs('invoices.create') ? 'active' : '' }}" onclick="showLoader()">
-                        <i class="fas fa-file-invoice-dollar"></i><span>فاتورة الصرف</span>
-                    </a>
-                    <a href="{{ route('reports.monthly') }}"
-                        class="{{ request()->routeIs('reports.monthly') ? 'active' : '' }}" onclick="showLoader()">
-                        <i class="fas fa-chart-bar"></i><span>كشف المنصرف</span>
-                    </a>
-                    <a href="{{ route('reports.inventory') }}"
-                        class="{{ request()->routeIs('reports.inventory') ? 'active' : '' }}" onclick="showLoader()">
-                        <i class="fas fa-clipboard-list"></i><span>الجرد</span>
-                    </a>
-                    <a href="{{ route('logout') }}"
-                        onclick="event.preventDefault(); showLoader(); document.getElementById('logout-form').submit();">
-                        <i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span>
-                    </a>
-                </nav>
-                <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-                    @csrf
-                </form>
+                        @if(auth()->user()->employee_code === '1001' || auth()->user()->hasPermission('drafts'))
+                            <a href="{{ route('drafts.index') }}"
+                                class="{{ request()->routeIs('drafts.*') ? 'active' : '' }}" onclick="showLoader()">
+                                <i class="fas fa-cloud-upload-alt text-amber-500"></i><span>المسودات والنسخ الاحتياطية</span>
+                            </a>
+                        @endif
+
+                        @if(in_array(auth()->user()->employee_code, ['1001', '7777', '1010']))
+                            <a href="{{ route('permissions.index') }}"
+                                class="{{ request()->routeIs('permissions.index') ? 'active' : '' }}" onclick="showLoader()">
+                                <i class="fas fa-user-shield text-amber-500"></i><span>صلاحيات المستخدمين</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('users'))
+                            <a href="{{ route('users.index') }}" class="{{ request()->routeIs('users.*') ? 'active' : '' }}"
+                                onclick="showLoader()">
+                                <i class="fas fa-users-cog"></i><span>إدارة المستخدمين</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('medicines'))
+                            <a href="{{ route('medicines.index') }}"
+                                class="{{ request()->routeIs('medicines.*') ? 'active' : '' }}" onclick="showLoader()">
+                                <i class="fas fa-book-medical"></i><span>قاموس الأدوية</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('units'))
+                            <a href="{{ route('units.index') }}" class="{{ request()->routeIs('units.*') ? 'active' : '' }}"
+                                onclick="showLoader()">
+                                <i class="fas fa-shapes"></i><span>أنواع الوحدات</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('stock'))
+                            <a href="{{ route('stock.index') }}" class="{{ request()->routeIs('stock.*') ? 'active' : '' }}"
+                                onclick="showLoader()">
+                                <i class="fas fa-boxes"></i><span>أرصدة الأدوية</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('stock_transfer'))
+                            <a href="{{ route('stock-transfer.index') }}"
+                                class="{{ request()->routeIs('stock-transfer.*') ? 'active' : '' }}" onclick="showLoader()">
+                                <i class="fas fa-exchange-alt"></i><span>تحويل الأرصدة</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('dispensed_medicines'))
+                            <a href="{{ route('dispensed-medicines.index') }}"
+                                class="{{ request()->routeIs('dispensed-medicines.*') ? 'active' : '' }}"
+                                onclick="showLoader()">
+                                <i class="fas fa-pills"></i><span>الأدوية المنصرفة</span>
+                            </a>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('invoice_create') || auth()->user()->hasPermission('invoice_list'))
+                            <div class="sidebar-group-btn {{ request()->routeIs('invoices.*') ? 'open' : '' }}"
+                                onclick="toggleSidebarDropdown('invoices-menu')">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-file-invoice-dollar"></i><span>الفواتير</span>
+                                </div>
+                                <i class="fas fa-chevron-left chevron"></i>
+                            </div>
+                            <div id="invoices-menu"
+                                class="sidebar-dropdown {{ request()->routeIs('invoices.*') ? 'show' : '' }}">
+                                @if(auth()->user()->hasPermission('invoice_create'))
+                                    <a href="{{ route('invoices.create') }}"
+                                        class="{{ request()->routeIs('invoices.create') ? 'active' : '' }}" onclick="showLoader()">
+                                        <i class="fas fa-plus-circle"></i><span>إضافة فاتورة صرف</span>
+                                    </a>
+                                @endif
+                                @if(auth()->user()->hasPermission('invoice_list'))
+                                    <a href="{{ route('invoices.index') }}"
+                                        class="{{ request()->routeIs('invoices.index') ? 'active' : '' }}" onclick="showLoader()">
+                                        <i class="fas fa-list-ul"></i><span>قائمة الفواتير</span>
+                                    </a>
+                                @endif
+                            </div>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('report_monthly'))
+                            <div class="sidebar-group-btn {{ request()->routeIs('reports.*') ? 'open' : '' }}"
+                                onclick="toggleSidebarDropdown('reports-menu')">
+                                <div class="flex items-center gap-2">
+                                    <i class="fas fa-chart-bar"></i><span>كشف المنصرف</span>
+                                </div>
+                                <i class="fas fa-chevron-left chevron"></i>
+                            </div>
+                            <div id="reports-menu" class="sidebar-dropdown {{ request()->routeIs('reports.*') ? 'show' : '' }}">
+                                <a href="{{ route('reports.monthly') }}"
+                                    class="{{ request()->routeIs('reports.monthly') ? 'active' : '' }}" onclick="showLoader()">
+                                    <i class="fas fa-calendar-alt"></i><span>شهري</span>
+                                </a>
+                                <a href="{{ route('reports.daily') }}"
+                                    class="{{ request()->routeIs('reports.daily') ? 'active' : '' }}" onclick="showLoader()">
+                                    <i class="fas fa-calendar-day"></i><span>يومي</span>
+                                </a>
+                                <a href="{{ route('reports.clinic') }}"
+                                    class="{{ request()->routeIs('reports.clinic') ? 'active' : '' }}" onclick="showLoader()">
+                                    <i class="fas fa-clinic-medical"></i><span>منصرف العيادة</span>
+                                </a>
+                            </div>
+                        @endif
+
+                        @if(auth()->user()->hasPermission('report_inventory'))
+                            <a href="{{ route('reports.inventory') }}"
+                                class="{{ request()->routeIs('reports.inventory') ? 'active' : '' }}" onclick="showLoader()">
+                                <i class="fas fa-clipboard-list"></i><span>الجرد</span>
+                            </a>
+                        @endif
+
+                        <a href="{{ route('logout') }}"
+                            onclick="event.preventDefault(); showLoader(); document.getElementById('logout-form').submit();">
+                            <i class="fas fa-sign-out-alt"></i><span>تسجيل الخروج</span>
+                        </a>
+                    </nav>
+                    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+                        @csrf
+                    </form>
             </aside>
 
             <!-- Main Content -->
@@ -687,33 +907,64 @@
 
         }
 
-        // Notification Dropdown
-        const notifToggle = document.getElementById('notif-toggle');
-        const notifDropdown = document.getElementById('notif-dropdown');
+        window.addEventListener('load', function () {
+            const $ = window.jQuery;
 
-        if (notifToggle && notifDropdown) {
+            // Notification Bell Toggle
+            const notifToggle = document.getElementById('notif-toggle');
+            const notifDropdown = document.getElementById('notif-dropdown');
 
-            notifToggle.addEventListener('click', (e) => {
+            if (notifToggle && notifDropdown) {
+                notifToggle.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    notifDropdown.classList.toggle('hidden');
+                });
 
-                e.stopPropagation();
+                document.addEventListener('click', (e) => {
+                    if (!notifDropdown.contains(e.target) && !notifToggle.contains(e.target)) {
+                        notifDropdown.classList.add('hidden');
+                    }
+                });
+            }
+        });
 
-                notifDropdown.classList.toggle('hidden');
+        // Sidebar Dropdown Toggle
+        function toggleSidebarDropdown(id) {
+            const el = document.getElementById(id);
+            const btn = el.previousElementSibling;
 
-            });
-
-            document.addEventListener('click', (e) => {
-
-                if (
-                    !notifDropdown.contains(e.target) &&
-                    !notifToggle.contains(e.target)
-                ) {
-                    notifDropdown.classList.add('hidden');
+            // Close other dropdowns (optional, but cleaner)
+            document.querySelectorAll('.sidebar-dropdown').forEach(dropdown => {
+                if (dropdown.id !== id) {
+                    dropdown.classList.remove('show');
+                    dropdown.previousElementSibling.classList.remove('open');
                 }
-
             });
 
+            el.classList.toggle('show');
+            btn.classList.toggle('open');
         }
     </script>
+
+    @auth
+        {{-- Loaded before @stack('scripts') so page scripts can use window.PsychDrafts immediately. --}}
+        <div id="draftSyncPill" class="draft-sync-pill" data-state="idle" hidden>
+            <i class="fas fa-cloud" data-draft-icon></i>
+            <span data-draft-text>المسودات جاهزة</span>
+        </div>
+
+        <script>
+            window.PsychDraftConfig = {
+                userId: {{ auth()->id() }},
+                routes: {
+                    mine: @json(route('drafts.mine')),
+                    sync: @json(route('drafts.sync'))
+                },
+                csrf: @json(csrf_token())
+            };
+        </script>
+        <script src="{{ asset('js/drafts.js') }}"></script>
+    @endauth
 
     <script>
         // Generic table pagination + filter (client-side)
@@ -727,31 +978,27 @@
                 });
                 if (rows.length === 0) return;
                 table.dataset.dtInit = '1';
-
                 const wrap = table.closest('.table-wrap') || table.parentElement;
                 const controls = document.createElement('div');
                 controls.className = 'flex flex-col md:flex-row gap-3 md:items-center md:justify-between mb-3';
-                controls.innerHTML = 
-                    <div class="flex items-center gap-2 text-sm text-slate-600">
-                        <span>عرض</span>
-                        <select class="input dt-page-size" style="width:auto;min-width:90px;padding:.35rem .6rem">
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-                        </select>
-                        <span>صفوف</span>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <input type="text" class="input dt-search" placeholder="بحث داخل الجدول..." style="max-width:260px">
-                    </div>;
+                controls.innerHTML = ''
+                    + '<div class="flex items-center gap-2 text-sm text-slate-600">'
+                    + '  <span>عرض</span>'
+                    + '  <select class="input dt-page-size" style="width:auto;min-width:90px;padding:.35rem .6rem">'
+                    + '    <option value="10" selected>10</option>'
+                    + '    <option value="25">25</option>'
+                    + '    <option value="50">50</option>'
+                    + '    <option value="100">100</option>'
+                    + '  </select>'
+                    + '  <span>صفوف</span>'
+                    + '</div>'
+                    + '<div class="flex items-center gap-2">'
+                    + '  <input type="text" class="input dt-search" placeholder="بحث داخل الجدول..." style="max-width:260px">'
+                    + '</div>';
                 wrap.parentNode.insertBefore(controls, wrap);
-
                 const pager = document.createElement('div');
                 pager.className = 'flex flex-col md:flex-row gap-3 md:items-center md:justify-between mt-3 text-sm text-slate-600';
-                pager.innerHTML = 
-                    <div class="dt-info"></div>
-                    <div class="flex items-center gap-1 flex-wrap dt-pager"></div>;
+                pager.innerHTML = '<div class="dt-info"></div><div class="flex items-center gap-1 flex-wrap dt-pager"></div>';
                 wrap.parentNode.insertBefore(pager, wrap.nextSibling);
 
                 let currentPage = 1;
@@ -764,12 +1011,12 @@
                     if (currentPage > totalPages) currentPage = totalPages;
                     const start = (currentPage - 1) * pageSize;
                     const end = start + pageSize;
-                    rows.forEach(r => r.style.display = 'none');
-                    filtered.slice(start, end).forEach(r => r.style.display = '');
+                    rows.forEach(function(r){ r.style.display = 'none'; });
+                    filtered.slice(start, end).forEach(function(r){ r.style.display = ''; });
                     const info = pager.querySelector('.dt-info');
                     const from = total ? start + 1 : 0;
                     const to = Math.min(end, total);
-                    info.textContent = عرض  إلى  من  سجل;
+                    info.textContent = 'عرض ' + from + ' إلى ' + to + ' من ' + total + ' سجل';
                     const pagerEl = pager.querySelector('.dt-pager');
                     pagerEl.innerHTML = '';
                     function btn(label, page, disabled, active) {
@@ -812,6 +1059,7 @@
         document.addEventListener('DOMContentLoaded', initDataTables);
         if (document.readyState !== 'loading') initDataTables();
     </script>
+
     @stack('scripts')
 </body>
 

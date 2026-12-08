@@ -10,12 +10,24 @@
         <div class="flex justify-between items-center mb-4">
             <h3 class="font-extrabold text-slate-900">تسجيل صرف أدوية</h3>
 
-            <button type="button" onclick="addDispensedRow()" class="btn btn-primary">
-                <i class="fas fa-plus"></i> إضافة صف
-            </button>
+            <div class="flex items-center gap-3">
+                <button type="button" onclick="addDispensedRow()" class="btn btn-primary" style="height:42px;">
+                    <i class="fas fa-plus"></i> إضافة صف
+                </button>
+
+                <div class="flex items-center gap-2 border-r border-slate-300 pr-3 ml-2">
+                    <input type="number" id="bulkRowCount" class="input"
+                        style="width:80px; height:42px; text-align:center; font-weight:bold;" value="0" min="1" max="50">
+                    <button type="button" onclick="addMultipleDispensedRows()" class="btn"
+                        style="height:42px; background:linear-gradient(135deg, #f59e0b, #d97706); color:white; border:none; padding: 0 15px; white-space: nowrap; font-weight:700; border-radius: 0.6rem; cursor:pointer;">
+                        أضف عدة صفوف
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <form method="POST" action="{{ route('dispensed-medicines.store') }}" id="dispensedForm" class="no-loader">
+        <form method="POST" action="{{ route('dispensed-medicines.store') }}" id="dispensedForm"
+            data-draft-type="dispensed_medicine" class="no-loader">
             @csrf
 
             <div id="dispensedItemsContainer">
@@ -25,7 +37,8 @@
 
                     <div class="col-span-2">
                         <label class="label">الرقم (يدوي)</label>
-                        <input type="text" name="medicines[0][referral_number]" class="input referral-input" placeholder="TR-1046">
+                        <input type="text" name="medicines[0][referral_number]" class="input referral-input"
+                            placeholder="أدخل رقم التحويل">
                     </div>
 
                     <div class="col-span-2">
@@ -72,8 +85,7 @@
         </h3>
 
         <div class="table-wrap">
-
-            <table class="data">
+            <table class="data data-table">
 
                 <thead>
                     <tr>
@@ -89,44 +101,33 @@
 
                 <tbody>
 
-                    @forelse($dispensedMedicines as $dispensed)
-
+                    @foreach($dispensedMedicines as $dispensed)
                         <tr>
-
                             <td>
                                 {{ $dispensed->dispense_date->format('Y-m-d') }}
                             </td>
-
                             <td>
                                 {{ $dispensed->referral_number ?? '-' }}
                             </td>
-
                             <td class="font-semibold">
                                 {{ $dispensed->medicine->name }}
                             </td>
-
                             <td>
                                 {{ $dispensed->medicine->unitType->name }}
                             </td>
-
                             <td>
                                 {{ $dispensed->quantity }}
                             </td>
-
                             <td>
-
                                 <form method="POST" action="{{ route('dispensed-medicines.destroy', $dispensed) }}"
                                     class="inline"
                                     onsubmit="event.preventDefault(); if(confirm('هل أنت متأكد من حذف هذا السجل؟')) { showLoader(); this.submit(); }">
                                     @csrf
                                     @method('DELETE')
-
                                     <button type="submit" class="btn btn-danger px-2 py-1 text-xs">
                                         <i class="fas fa-trash"></i>
                                     </button>
-
                                 </form>
-
                             </td>
                             <td>
                                 <button type="button" class="btn btn-warning px-2 py-1 text-xs" onclick="editDispensed(this)"
@@ -138,18 +139,8 @@
                                     <i class="fas fa-edit"></i>
                                 </button>
                             </td>
-
                         </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="6" class="text-center py-8 text-slate-500">
-                                لا توجد أدوية منصرفة
-                            </td>
-                        </tr>
-
-                    @endforelse
+                    @endforeach
 
                 </tbody>
 
@@ -182,27 +173,23 @@
 
             // Check all referral numbers for duplicates
             const refInputs = document.querySelectorAll('.referral-input');
-            const refsToCheck = [];
             for (let inp of refInputs) {
                 const val = inp.value.trim();
-                if (val) refsToCheck.push(val);
-            }
+                if (!val) continue;
 
-            if (refsToCheck.length > 0) {
-                for (let ref of refsToCheck) {
-                    try {
-                        const resp = await fetch('{{ url('/check-referral-number') }}?number=' + encodeURIComponent(ref));
-                        const data = await resp.json();
-                        if (data.exists) {
-                            const msg = data.next_available
-                                ? `⚠ الرقم "${ref}" مستخدم من قبل — الرقم التالي المتاح: ${data.next_available}`
-                                : `⚠ الرقم "${ref}" مستخدم من قبل`;
-                            showToast(msg, 'error');
-                            return;
-                        }
-                    } catch (e) {
-                        // ignore network error, proceed anyway
+                const dateInput = inp.closest('.dispensed-row').querySelector('input[type="date"]');
+                const date = dateInput ? dateInput.value : '';
+
+                try {
+                    const resp = await fetch(`{{ url('/check-referral-number') }}?number=${encodeURIComponent(val)}&date=${date}`);
+                    const data = await resp.json();
+                    if (data.exists) {
+                        showToast(data.message || `⚠ الرقم "${val}" مستخدم من قبل`, 'error');
+                        inp.style.borderColor = 'red';
+                        return; // Stop submission
                     }
+                } catch (e) {
+                    // ignore network error
                 }
             }
 
@@ -261,7 +248,9 @@
                     document.getElementById('dispensedItemsContainer').innerHTML = '';
                     dispensedRowCount = 0;
                     addDispensedRow();
-                    
+
+                    // The server already stored the data: drop the local draft.
+                    this.dispatchEvent(new CustomEvent('draft:saved'));
 
                     setTimeout(() => location.reload(), 2000);
                 })
@@ -281,7 +270,7 @@
 
             toast.className =
                 `fixed top-5 right-5 px-4 py-3 rounded shadow-lg text-white z-50
-                    ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+                                                                    ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
 
             toast.innerText = message;
 
@@ -328,11 +317,11 @@
                                     div.className = 'smart-search-item';
 
                                     div.innerHTML = `
-                                            <div class="font-semibold">${med.name}</div>
-                                            <div class="text-xs text-slate-500">
-                                                ${med.unit_type?.name || ''} - سعر: ${med.price_hotline}
-                                            </div>
-                                        `;
+                                                                                            <div class="font-semibold">${med.name}</div>
+                                                                                            <div class="text-xs text-slate-500">
+                                                                                                ${med.unit_type?.name || ''} - سعر: ${med.price_hotline}
+                                                                                            </div>
+                                                                                        `;
 
                                     div.onclick = () => selectMedicine(
                                         med,
@@ -359,6 +348,11 @@
             hidden.value = medicine.id;
             input.value = medicine.name;
             results.classList.remove('active');
+            const row = input.closest('.dispensed-row');
+            if (row) {
+                const qty = row.querySelector('input[name*="[quantity]"]');
+                if (qty) qty.focus();
+            }
         }
 
 
@@ -400,68 +394,96 @@
 
 
         // ================= ADD ROW =================
-function setupReferralValidation(input) {
-    let checkTimeout;
-    input.addEventListener('blur', function () {
-        clearTimeout(checkTimeout);
-        const val = this.value.trim();
-        if (!val) return;
-        checkTimeout = setTimeout(() => {
-            fetch('{{ url('/check-referral-number') }}?number=' + encodeURIComponent(val))
-                .then(r => r.json())
-                .then(d => {
-                    if (d.exists) {
-                        const msg = d.next_available
-                            ? `⚠ الرقم "${val}" مستخدم من قبل — الرقم التالي المتاح: ${d.next_available}`
-                            : `⚠ الرقم "${val}" مستخدم من قبل`;
-                        showToast(msg, 'error');
-                        input.dataset.duplicate = 'true';
-                    } else {
-                        input.dataset.duplicate = '';
+        function setupReferralValidation(input) {
+            let checkTimeout;
+            input.addEventListener('blur', function () {
+                clearTimeout(checkTimeout);
+                const val = this.value.trim();
+                if (!val) return;
+                checkTimeout = setTimeout(() => {
+                    const dateInput = input.closest('.dispensed-row').querySelector('input[type="date"]');
+                    const date = dateInput ? dateInput.value : '';
+                    fetch(`{{ url('/check-referral-number') }}?number=${encodeURIComponent(val)}&date=${date}`)
+                        .then(r => r.json())
+                        .then(d => {
+                            if (d.exists) {
+                                const msg = d.message || `⚠ الرقم "${val}" مستخدم من قبل`;
+                                showToast(msg, 'error');
+                                input.dataset.duplicate = 'true';
+                                input.style.borderColor = 'red';
+                            } else {
+                                input.dataset.duplicate = '';
+                                input.style.borderColor = '';
+                            }
+                        });
+                }, 400);
+            });
+
+            // Re-validate when date changes
+            const dateInput = input.closest('.dispensed-row').querySelector('input[type="date"]');
+            if (dateInput) {
+                dateInput.addEventListener('change', () => {
+                    if (input.value.trim()) {
+                        input.dispatchEvent(new Event('blur'));
                     }
                 });
-        }, 400);
-    });
-}
+            }
+        }
 
-function addDispensedRow() {
+        function addMultipleDispensedRows() {
+            const count = parseInt(document.getElementById('bulkRowCount').value) || 1;
+            if (count > 50) {
+                alert('الحد الأقصى هو 50 صف في المرة الواحدة');
+                return;
+            }
+            if (count < 1) return;
 
-    const index = dispensedRowCount++;
+            for (let i = 0; i < count; i++) {
+                addDispensedRow();
+            }
+        }
 
-    const container = document.getElementById('dispensedItemsContainer');
+        function addDispensedRow() {
 
-    const row = document.createElement('div');
+            const index = dispensedRowCount++;
 
-    row.className = 'grid grid-cols-1 md:grid-cols-12 gap-4 mb-2 dispensed-row';
+            const container = document.getElementById('dispensedItemsContainer');
 
-    row.innerHTML = `
+            const row = document.createElement('div');
 
-                    <div class="col-span-2">
-                        <input type="text" name="medicines[${index}][referral_number]" class="input referral-input">
-                    </div>
+            row.className = 'grid grid-cols-1 md:grid-cols-12 gap-4 mb-2 dispensed-row';
 
-                    <div class="col-span-2">
-                        <input type="date" name="medicines[${index}][dispense_date]" class="input" value="{{ date('Y-m-d') }}" required>
-                    </div>
+            const firstDateInput = document.querySelector('input[name="medicines[0][dispense_date]"]');
+            const inheritedDate = firstDateInput ? firstDateInput.value : '{{ date('Y-m-d') }}';
 
-                    <div class="col-span-5">
-                        <div class="relative">
-                            <input type="text" class="input medicine-search" placeholder="🔎 ابحث عن الدواء..." autocomplete="off">
-                            <input type="hidden" name="medicines[${index}][medicine_id]" class="medicine-id">
-                            <div class="smart-search-results"></div>
-                        </div>
-                    </div>
+            row.innerHTML = `
 
-                    <div class="col-span-2">
-                        <input type="number" name="medicines[${index}][quantity]" class="input" min="1" required>
-                    </div>
+                                                                    <div class="col-span-2">
+                                                                        <input type="text" name="medicines[${index}][referral_number]" class="input referral-input" placeholder="أدخل رقم التحويل">
+                                                                    </div>
 
-                    <div class="col-span-1">
-                        <button type="button" onclick="removeDispensedRow(this)" class="btn btn-danger mt-2">
-                            حذف
-                        </button>
-                    </div>
-                `;
+                                                                    <div class="col-span-2">
+                                                                        <input type="date" name="medicines[${index}][dispense_date]" class="input" value="${inheritedDate}" required>
+                                                                    </div>
+
+                                                                    <div class="col-span-5">
+                                                                        <div class="relative">
+                                                                            <input type="text" class="input medicine-search" placeholder="🔎 ابحث عن الدواء..." autocomplete="off">
+                                                                            <input type="hidden" name="medicines[${index}][medicine_id]" class="medicine-id">
+                                                                            <div class="smart-search-results"></div>
+                                                                        </div>
+                                                                    </div>
+
+                                                                    <div class="col-span-2">
+                                                                        <input type="number" name="medicines[${index}][quantity]" class="input" min="1" required>
+                                                                    </div>
+
+                                                                    <div class="col-span-1">
+                                                                        <button type="button" onclick="removeDispensedRow(this)" class="btn btn-danger mt-2">
+                                                                            حذف
+                                                                        </button>
+                                                                    </div>
+                                                                `;
 
             container.appendChild(row);
 
@@ -512,5 +534,25 @@ function addDispensedRow() {
             }
         });
 
+        // Enter key navigation
+        document.addEventListener('keydown', function (e) {
+            if (e.key !== 'Enter' || (e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON')) return;
+            if (e.target.tagName === 'INPUT') {
+                const results = e.target.parentElement?.querySelector('.smart-search-results');
+                if (results?.classList.contains('active') && results.children.length > 0) {
+                    results.children[0].click();
+                    e.preventDefault();
+                    return;
+                }
+            }
+            if (e.target.tagName === 'BUTTON') return;
+            e.preventDefault();
+            const scope = document.querySelector('main') || document;
+            const focusable = Array.from(scope.querySelectorAll('input:not([readonly]):not([type="hidden"]), button:not([disabled]):not(.btn-danger)'));
+            const idx = focusable.indexOf(e.target);
+            if (idx > -1 && idx < focusable.length - 1) {
+                focusable[idx + 1].focus();
+            }
+        });
     </script>
 @endpush
