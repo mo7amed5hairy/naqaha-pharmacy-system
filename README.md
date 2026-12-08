@@ -58,3 +58,14 @@ If you discover a security vulnerability within Laravel, please send an e-mail t
 
 The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
 # psych_pharmacy
+
+
+## Large Medicines Dictionary Seeder
+
+To seed 5000+ medicines into the medicines dictionary:
+
+`ash
+php artisan db:seed --class=MedicineDictionarySeeder
+`
+
+See also: docs/INSTALLATION_GUIDE.en.md / docs/INSTALLATION_GUIDE.ar.md.

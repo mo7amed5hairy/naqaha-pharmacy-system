@@ -121,3 +121,14 @@ php artisan schedule:run
 - غيّر كلمة مرور المدير الافتراضية قبل الاستخدام الحقيقي.
 - لا ترفع ملف `.env` إلى أي مستودع عام.
 - راجع ملف `CREDITS.md` للاطلاع على تراخيص الأصول والمكتبات.
+
+
+## قاموس أدوية كبير (Seeder)
+
+لإضافة أكثر من 5000 دواء إلى قاموس الأدوية:
+
+`ash
+php artisan db:seed --class=MedicineDictionarySeeder
+`
+
+راجع أيضًا: docs/INSTALLATION_GUIDE.ar.md و docs/INSTALLATION_GUIDE.en.md.
